@@ -1,0 +1,18 @@
+{
+  "productName": "Codex Deck Preview",
+  "identifier": "app.codexdeck.preview",
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Codex Deck · Preview",
+        "width": 1140,
+        "height": 780,
+        "minWidth": 860,
+        "minHeight": 600,
+        "resizable": true,
+        "center": true
+      }
+    ]
+  }
+}

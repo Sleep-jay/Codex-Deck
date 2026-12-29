@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="328" viewBox="0 0 1200 328" role="img" aria-labelledby="name desc">
+  <title id="name">Codex Deck · 账号台</title>
+  <desc id="desc">Three overlapping silver account cards on a graphite background.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2=".35"><stop stop-color="#101116"/><stop offset=".64" stop-color="#1c1d25"/><stop offset="1" stop-color="#343641"/></linearGradient>
+    <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#f7f7fb"/><stop offset=".55" stop-color="#d0d2de"/><stop offset="1" stop-color="#a4a7bb"/></linearGradient>
+    <linearGradient id="edge" x1="0" x2=".95" y2=".4"><stop stop-color="#a9adbf"/><stop offset="1" stop-color="#555969"/></linearGradient>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#c9cfe7" opacity=".23"/></pattern>
+    <clipPath id="clip"><rect width="1200" height="328" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)" font-family="Segoe UI, Arial, sans-serif">
+    <rect width="1200" height="328" fill="url(#night)"/>
+    <path fill="url(#grid)" d="M642 0h558v328H642z"/>
+    <g fill="none" stroke="#c0c5de" opacity=".22">
+      <path d="M700 0l-72 328M1155 0l-72 328M600 264h600M600 64h600"/>
+    </g>
+    <g transform="translate(64 56)">
+      <path fill="none" stroke="#ffbe88" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M0 1l10 8-10 8m16 0h11"/>
+      <text x="46" y="15" fill="#c3c7d7" font-size="16" font-weight="600" letter-spacing="3">WINDOWS  /  DESKTOP</text>
+      <text x="-4" y="114" font-size="82" font-weight="700" fill="#fafaff" letter-spacing="-4">Codex Deck</text>
+      <text x="0" y="164" fill="#d0d4e3" font-family="Microsoft YaHei UI, PingFang SC, sans-serif" font-size="25" letter-spacing="2">账号台</text>
+      <path d="M106 143v26" stroke="#6c7082"/>
+      <text x="130" y="164" fill="#d0d4e3" font-size="23">Accounts, usage &amp; renewals</text>
+      <path d="M1 211h43" stroke="#ffbe88" stroke-width="3"/>
+      <path d="M51 211h43m7 0h43" stroke="#585c70" stroke-width="3"/>
+    </g>
+    <g transform="translate(779 84) rotate(-9 150 90)">
+      <rect width="302" height="182" x="-68" y="-33" rx="21" fill="#505467" stroke="#868b9f" transform="rotate(-12 90 58)"/>
+      <rect width="302" height="182" x="-35" y="-18" rx="21" fill="url(#edge)" stroke="#c2c6d6" transform="rotate(-6 125 70)"/>
+      <rect width="302" height="182" rx="21" fill="url(#metal)" stroke="#f6f7ff" stroke-width="2"/>
+      <circle cx="45" cy="44" r="19" fill="#292b35"/>
+      <path d="M38 39l6 5-6 5m9 0h6" fill="none" stroke="white" stroke-linecap="round" stroke-width="2.4"/>
+      <text x="79" y="51" font-size="19" font-weight="700" fill="#242633">Codex Deck</text>
+      <circle cx="265" cy="44" r="7" fill="#fbb178" stroke="#643e22"/>
+      <path d="M26 81h248" stroke="#8a8da2"/>
+      <g stroke-linecap="round" stroke-width="6" fill="none">
+        <path d="M29 146h67m21 0h67m21 0h67" stroke="#9599ac"/>
+        <path d="M29 146h61m27 0h44m44 0h64" stroke="#2c2e3a"/>
+      </g>
+      <g fill="#292a35" font-size="23" font-weight="600"><text x="26" y="126">91%</text><text x="114" y="126">66%</text><text x="202" y="126">96%</text></g>
+    </g>
+  </g>
+</svg>

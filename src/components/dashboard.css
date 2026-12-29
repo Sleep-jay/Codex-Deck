@@ -1,0 +1,46 @@
+/* Controls retained by account dialogs and the production masthead. */
+.deck-button,.deck-mini,.deck-menu button,.deck-banner,.deck-check {display:flex;align-items:center}
+.deck-button {height:34px;padding:0 11px;gap:6px;justify-content:center;background:var(--dash-card);border:1px solid var(--dash-border);border-radius:5px;font-size:12px;font-weight:580;white-space:nowrap}
+.deck-button:hover:not(:disabled),.deck-button[aria-expanded=true] {background:#f0f0f8;border-color:#bdc6e2;color:#254aa0}
+.deck-primary {background:#242824;color:#fffefa;border-color:#242824}
+.deck-primary:hover:not(:disabled),.deck-primary[aria-expanded=true] {background:#3c413b;color:#fffefa;border-color:#3c413b}
+.deck-square {width:34px;padding:0}
+.deck-menu {position:absolute;z-index:20;top:calc(100% + 6px);right:0;min-width:172px;padding:5px;border:1px solid var(--dash-border);border-radius:6px;background:var(--dash-card);box-shadow:0 7px 22px #32322319,0 2px 4px #3232230d}
+.deck-menu button {width:100%;padding:7px 9px;gap:8px;border-radius:4px;font-size:12px;white-space:nowrap}
+.deck-menu button:hover:not(:disabled){background:#f0f0f8;color:#254aa0}
+.deck-menu hr {margin:3px 7px;border-color:var(--dash-border)}
+.deck-banner {gap:7px;margin:0 0 8px;padding:7px 10px;border:1px solid #c7cfe4;border-radius:5px;background:#f0f2fb;color:#254679;font-size:12px;overflow-wrap:anywhere}
+.deck-caution {background:#faf2e6;color:#865010;border-color:#ead9be}
+.deck-caution button {margin-left:auto}
+.deck-mini {width:24px;height:24px;justify-content:center}
+.deck-filters {margin-bottom:12px;padding:9px 12px;background:var(--dash-card);border:1px solid var(--dash-border);border-radius:7px}
+.deck-filters > div {justify-content:space-between}
+.deck-filters select,.deck-filters button {height:30px;border-radius:5px;font-size:12px}
+.deck-no-match {display:flex;flex-direction:column;align-items:center;justify-content:center;grid-column:1/-1;gap:9px;padding:31px 14px;color:var(--dash-text-secondary)}
+.deck-table {border:1px solid var(--dash-border);border-radius:8px;background:var(--dash-card)}
+/* The dialogs use the browser's top layer: focus stays within them while open. */
+.deck-modal { border:0;margin:auto;padding:0;width:min(480px,calc(100% - 32px));overflow:hidden;background:white;color:var(--dash-text-primary);border-radius:16px;box-shadow:0 24px 100px #0d241b30;font-size:13px }
+.deck-modal[open] { display:flex;flex-direction:column;max-height:calc(100dvh - 48px) }
+.deck-modal::backdrop { background:#17282665;backdrop-filter:blur(3px) }
+.deck-modal-head,.deck-modal-foot { display:flex;align-items:center;justify-content:space-between;gap:8px;padding:15px 22px;border-bottom:1px solid var(--dash-border) }
+.deck-modal-head h2 { font-size:17px;font-weight:650 }
+.deck-modal-foot { justify-content:flex-end;border-top:1px solid var(--dash-border);border-bottom:none }
+.deck-modal-scroll { overflow:auto;padding:0 22px }
+.deck-modal-scroll section { padding-block:17px;display:grid;gap:10px }
+.deck-modal-scroll section+section { border-top:1px solid var(--dash-border) }
+.deck-modal h3 { font-size:14px;display:flex;align-items:center;gap:8px;font-weight:610 }
+.deck-modal p { font-size:12px;color:var(--dash-text-secondary);line-height:1.65 }
+.deck-modal p.deck-actual { background:#f0f2fb;overflow-wrap:anywhere;border-radius:7px;color:#254aa0;padding:8px 10px }
+.deck-modal .deck-warn,.deck-connection .deck-warn { color:#ae5e16 }
+.deck-choice { display:grid;grid-template-columns:repeat(3,1fr);background:#eeede4;border-radius:9px;padding:3px;gap:3px }
+.deck-choice button { border:1px solid transparent;border-radius:7px;color:var(--dash-text-secondary);padding-block:5px;font-size:13px }
+.deck-choice [aria-pressed="true"] { color:#254aa0;background:white;border-color:#d3d5ce;box-shadow:0 1px 3px #162c2411;font-weight:600 }
+.deck-check { cursor:pointer;gap:8px }
+.deck-check input { width:15px;height:15px }
+.deck-field { height:35px;padding-inline:10px;border:1px solid #cbcbbb;border-radius:8px;font-size:13px;width:100% }
+.deck-field[aria-invalid=true] { border-color:#c98c56 }
+.deck-range,.deck-path { display:flex;align-items:center;gap:14px;white-space:nowrap }
+.deck-range input { flex:1;height:5px }
+.deck-range span { text-align:right;min-width:58px }
+.deck-restart { width:min(420px,calc(100% - 32px)) }
+.deck-restart .deck-check { margin-top:4px }
