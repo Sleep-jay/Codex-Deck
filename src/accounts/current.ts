@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import { type AccountIdentity, buildIdentityFromAuthConfig, areAuthConfigsEquivalent, isEmptyIdentity, findBestMatch } from './identity';
 import { saveAccountAuth, loadAccountAuth } from './vault';
-import { setActiveAccount, getActiveAccountId, saveStoreWithActiveAccount, loadAccountsStore } from './repository';
+import { setActiveAccount, saveStoreWithActiveAccount, loadAccountsStore } from './repository';
 import { type AccountInfo, type CodexAuthConfig } from '../types';
 import { parseAccountInfo } from '../utils/jwt';
 import { invoke } from '@tauri-apps/api/core';
@@ -57,7 +57,7 @@ export async function syncCurrentAccount(): Promise<string | null> {
   const persistedStore = await saveStoreWithActiveAccount(matchedId);
   matchedId = matchedId && persistedStore.accounts.some((account) => account.id === matchedId)
     ? matchedId
-    : getActiveAccountId(persistedStore.accounts);
+    : null;
 
   if (matchedId && currentAuthConfig) {
     let shouldPersistCurrentAuth = false;

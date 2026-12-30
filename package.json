@@ -1,7 +1,7 @@
 {
   "name": "codex-deck",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Manage multiple OpenAI Codex accounts",
   "type": "module",
   "scripts": {

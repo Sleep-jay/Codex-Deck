@@ -433,6 +433,24 @@ function App() {
 
   const handleSwitchAccount = async (account: StoredAccount) => {
     if (switchLock.current || isLoading || account.isActive) return;
+    // A previously rejected usage request may predate the latest login.
+    if (account.usageInfo?.status === 'stale_token' || account.usageInfo?.status === 'expired') {
+      switchLock.current = true;
+      setSwitchingAccountId(account.id);
+      try {
+        const check = await refreshSingleAccount(account.id);
+        const latest = useAccountStore.getState().accounts.find(item => item.id === account.id);
+        if (!latest || latest.isActive) return;
+        if (check.status === 'error' || check.status === 'skipped') {
+          showToast(check.message || t('暂未取得最新用量，请稍后重试。'), 'warning');
+          return;
+        }
+        account = latest;
+      } finally {
+        setSwitchingAccountId(null);
+        switchLock.current = false;
+      }
+    }
     if (accountNeedsLogin(account)) {
       await handleQuickLogin(account.alias || account.accountInfo.email);
       return;

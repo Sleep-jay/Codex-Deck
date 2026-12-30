@@ -282,6 +282,57 @@ pub(crate) fn try_read_updated_auth(
     }
 }
 
+// The CLI clears the previous grant before opening a login flow. Never point
+// it at the live profile, even briefly or when the user cancels.
+struct LoginHome(PathBuf);
+
+impl LoginHome {
+    fn create(parent: &Path) -> Result<Self, String> {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        let path = parent.join(format!(
+            "login-{}-{}-{}",
+            std::process::id(),
+            crate::clock::now_epoch_ms_u64(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&path).map_err(|e| e.to_string())?;
+        let home = Self(path);
+        fs::write(
+            home.0.join("config.toml"),
+            r#"cli_auth_credentials_store = "file""#,
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(home)
+    }
+
+    fn command(&self, invocation: &LoginInvocation) -> Command {
+        let mut command = build_login_command(invocation);
+        command.env("CODEX_HOME", &self.0).kill_on_drop(true);
+        command
+    }
+}
+
+impl Drop for LoginHome {
+    fn drop(&mut self) {
+        if fs::remove_dir_all(&self.0).is_err() {
+            log::warn!("Could not clean up temporary login directory");
+        }
+    }
+}
+
+fn commit_login(
+    live: &Path,
+    prior: Option<&[u8]>,
+    result: StartCodexLoginResult,
+) -> Result<StartCodexLoginResult, String> {
+    let data = result.auth_json.as_deref().ok_or("登录信息缺失")?;
+    validate_login_auth_json(data)?;
+    crate::persistence::atomic_write(live, data.as_bytes(), prior)
+        .map_err(|_| "当前登录已变化或无法写入，未覆盖原账号，请重试。".to_string())?;
+    Ok(result)
+}
+
 #[tauri::command]
 pub(crate) async fn start_codex_login(
     codex_path: Option<String>,
@@ -291,12 +342,15 @@ pub(crate) async fn start_codex_login(
         return Err("真实账号登录已在隔离测试模式下禁用。".into());
     }
     LOGIN_CANCEL_REQUESTED.store(false, Ordering::SeqCst);
-    let auth_path = get_codex_auth_path()?;
+    let live = get_codex_auth_path()?;
+    let prior = crate::persistence::read_optional(&live).map_err(|e| e.to_string())?;
+    let home = LoginHome::create(&crate::profile::get_deck_dir()?)?;
+    let auth_path = home.0.join("auth.json");
     let baseline = get_auth_snapshot(&auth_path)?;
     let invocation = resolve_login_invocation(codex_path)?;
     let timeout = Duration::from_secs(normalize_login_timeout_seconds(timeout_seconds));
 
-    let mut child = build_login_command(&invocation).spawn().map_err(|error| {
+    let mut child = home.command(&invocation).spawn().map_err(|error| {
         if error.kind() == std::io::ErrorKind::NotFound {
             format!(
                 "未找到 Codex CLI，请检查设置中的命令路径：{}",
@@ -321,13 +375,13 @@ pub(crate) async fn start_codex_login(
         if let Some(result) = try_read_updated_auth(&auth_path, &baseline)? {
             terminate_login_process(&mut child).await;
             LOGIN_CANCEL_REQUESTED.store(false, Ordering::SeqCst);
-            return Ok(result);
+            return commit_login(&live, prior.as_deref(), result);
         }
 
         if let Some(status) = child.try_wait().map_err(|e| e.to_string())? {
             if let Some(result) = try_read_updated_auth(&auth_path, &baseline)? {
                 LOGIN_CANCEL_REQUESTED.store(false, Ordering::SeqCst);
-                return Ok(result);
+                return commit_login(&live, prior.as_deref(), result);
             }
 
             let message = if status.success() {
@@ -363,4 +417,37 @@ pub(crate) async fn start_codex_login(
 pub(crate) fn cancel_codex_login() -> Result<(), String> {
     LOGIN_CANCEL_REQUESTED.store(true, Ordering::SeqCst);
     Ok(())
+}
+
+#[test]
+fn isolated_login_preserves_previous_session_and_rejects_concurrent_changes() {
+    let root = LoginHome::create(&std::env::temp_dir()).unwrap();
+    let live = root.0.join("auth.json");
+    let auth = |name: &str| {
+        serde_json::json!({"tokens":{"account_id":name,
+        "access_token":"test","refresh_token":"test","id_token":"test"}})
+        .to_string()
+    };
+    let a = auth("a");
+    let b = auth("b");
+    fs::write(&live, &a).unwrap();
+    let temp;
+    {
+        let home = LoginHome::create(&root.0).unwrap();
+        temp = home.0.clone();
+        let command = home.command(&resolve_login_invocation(None).unwrap());
+        assert!(command
+            .as_std()
+            .get_envs()
+            .any(|(k, v)| k == "CODEX_HOME" && v == Some(temp.as_os_str())));
+        assert!(!temp.join("auth.json").exists());
+    }
+    assert!(!temp.exists());
+    assert_eq!(fs::read_to_string(&live).unwrap(), a);
+    let result = || build_login_success_result(b.clone(), "0".into());
+    commit_login(&live, Some(a.as_bytes()), result()).unwrap();
+    assert_eq!(fs::read_to_string(&live).unwrap(), b);
+    fs::write(&live, auth("c")).unwrap();
+    assert!(commit_login(&live, Some(a.as_bytes()), result()).is_err());
+    assert_eq!(fs::read_to_string(&live).unwrap(), auth("c"));
 }

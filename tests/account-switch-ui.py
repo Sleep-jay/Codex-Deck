@@ -46,6 +46,12 @@ window.__TAURI_INTERNALS__={metadata:{currentWindow:{label:'main'}},
       calls.push(['switch',a.accountId,a.restartDesktop]);
       return await new Promise(resolve=>{window.qa.finish=()=>resolve({appRestarted:false,cliRestarted:false});});
     }
+    if(cmd==='get_codex_wham_usage'){
+      calls.push(['check',a.accountId]);
+      if(window.qa.recovered===a.accountId)return {status:'ok',usage:{last_updated:String(Date.now())}};
+      return {status:accounts.find(x=>x.id===a.accountId).usageInfo.status};
+    }
+    if(cmd==='update_account_usage')accounts.find(x=>x.id===a.accountId).usageInfo=a.usageInfo;
     if(cmd==='start_codex_login'){calls.push(['official-login']);return {status:'cancelled'};}
     if(cmd==='get_proxy_status')return {mode:'system',summary:'fixture',source:'fixture',endpoint:null};
   }
@@ -83,6 +89,11 @@ with sync_playwright() as p:
     for id in ("login-expired","missing-login","stale-login","missing-identity"):
         card(id).get_by_role("button",name="重新登录",exact=True).click()
         expect(page.get_by_text("已取消快速登录", exact=True)).to_be_visible()
+    assert page.evaluate("window.qa.calls.filter(x=>x[0]==='official-login').length")==4
+    page.evaluate("window.qa.recovered='stale-login'")
+    card("stale-login").get_by_role("button",name="重新登录",exact=True).click()
+    expect(dialog).to_contain_text("Fixture stale-login")
+    dialog.get_by_role("button",name="取消").click()
     assert page.evaluate("window.qa.calls.filter(x=>x[0]==='official-login').length")==4
     assert page.evaluate("window.qa.calls.every(x=>x[0]!=='switch')")
     page.evaluate("window.qa.emit('tray-account-switch-requested',{accountId:'ended'})")

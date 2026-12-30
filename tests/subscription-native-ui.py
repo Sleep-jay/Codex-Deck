@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from urllib.request import urlopen
 from base64 import urlsafe_b64encode
-import json, os, socket, subprocess, tempfile, time
+import json, os, re, socket, subprocess, tempfile, time
 from playwright.sync_api import sync_playwright, expect
 
 exe = Path(os.environ["DECK_TEST_EXE"]).resolve(strict=True)
@@ -32,17 +32,19 @@ for id, name, plan, observation in [
     accounts.append({"id":account_id,"alias":name,"isActive":id=="current","accountInfo":info,
         "usageInfo":{"status":"ok","lastUpdated":str(ms),"subscription":observation,"fiveHourLimit":{"percentLeft":0,"resetTime":""},"weeklyLimit":{"percentLeft":50,"resetTime":""}},
         "createdAt":now.isoformat(),"updatedAt":now.isoformat()})
-    if id=="current":
+    if id in ("current","renewed"):
         # Exactly the same fresh fake ID token in the saved account and current-login fixture:
         # startup sync must still advance the stored reference from the previous period.
-        claims={"iat":iat,"email":info["email"],"https://api.openai.com/auth":{
+        claims={"iat":iat if id=="current" else old_iat,"email":info["email"],"https://api.openai.com/auth":{
             "chatgpt_account_id":info["accountId"],"chatgpt_user_id":info["userId"],
-            "chatgpt_plan_type":"plus","chatgpt_subscription_active_until":new_deadline}}
+            "chatgpt_plan_type":"plus","chatgpt_subscription_active_until":new_deadline if id=="current" else old_deadline}}
         encoded=urlsafe_b64encode(json.dumps(claims).encode()).decode().rstrip("=")
         auth={"OPENAI_API_KEY":None,"tokens":{"id_token":"fixture."+encoded+".fixture",
             "account_id":info["accountId"],"access_token":"inert-fixture-no-network","refresh_token":"inert-fixture-no-network"},
             "last_refresh":now.isoformat()}
-        for path in [root/"home"/".codex"/"auth.json",root/"home"/".codex_deck"/"auths"/(account_id+".json")]:
+        paths=[root/"home"/".codex_deck"/"auths"/(account_id+".json")]
+        if id=="current": paths.append(root/"home"/".codex"/"auth.json")
+        for path in paths:
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text(json.dumps(auth),encoding="utf8")
 current_auth=root/"home"/".codex"/"auth.json"
@@ -149,6 +151,15 @@ try:
         click("Save settings")
         expect(page.locator("html")).to_have_attribute("lang","zh-CN")
         assert json.loads(profile.read_text(encoding="utf8"))["config"]["language"] == "system"
+        restart = page.get_by_role("switch",name="切号后自动重启桌面端")
+        restart.click()
+        expect(restart).to_have_attribute("aria-checked","false")
+        for label,key in [("续费后旧账期","renewed"),("新登录记录","current")]:
+            card(label).get_by_role("button",name="切换",exact=True).click()
+            expect(card(label)).to_have_class(re.compile(r"\bcurrent\b"))
+            assert json.loads(current_auth.read_bytes())["tokens"]["account_id"]=="workspace-"+key
+        assert json.loads(current_auth.read_bytes())==json.loads(before)
+        print("PASS native switch A -> B -> A preserved session")
         import ctypes
         user32=ctypes.windll.user32
         windows=[]

@@ -18,6 +18,8 @@ Compare Codex accounts on Windows without switching between them. Each card show
 3. Choose **Switch** on a card. Save your work first if you enabled desktop restart.
 4. In Settings, choose one of 22 languages or use the Windows default. Unsupported locales fall back to English. Some translations are machine-assisted.
 
+Quick login uses a separate directory. Cancelling leaves the current account signed in. If a previous version flagged an account for sign-in, reconnect that account once after upgrading.
+
 ## How updates work
 
 The active account follows local session activity. Other accounts refresh on a configurable interval and near known reset times. When a renewal date is missing, Deck keeps the last known date visible until it receives confirmation. You can minimize Deck to the tray and reopen the same window from its shortcut.

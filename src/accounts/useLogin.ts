@@ -93,6 +93,7 @@ export function useLogin(
         canCancel: true,
       });
 
+      await syncCurrentAccount();
       const result = await invoke<StartCodexLoginResult>('start_codex_login', {
         codexPath: config.codexPath,
         timeoutSeconds: 180,
